@@ -45,9 +45,4 @@ An update can undo the graphics. Run `Graphics ON.bat` again. If it says your ve
 
 Made by Cherry. Ground photos are all CC0 (public domain):
 
-- Dirt: Sandy_gravel_01, from the google/filament repository
-- Grass: ambientCG Ground037
-- Asphalt: Poly Haven Asphalt 02, Rob Tuytel
-- Gravel: made for this mod
-
 This is a fan-made mod, not made or endorsed by the makers of Dirt Town.
