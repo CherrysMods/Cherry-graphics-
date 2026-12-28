@@ -4,7 +4,9 @@ A graphics mod for Dirt Town (the main game, not Playtest). New ground textures,
 
 ## Download
 
-Get **Cherry Graphics.zip** from the [Releases](../../releases) page and extract it.
+### [Download Cherry Graphics.zip](https://github.com/CherrysMods/Cherry-graphics-/raw/main/Cherry%20Graphics.zip)
+
+Then right click it and pick **Extract All**.
 
 ## Put it in
 
@@ -37,7 +39,7 @@ Check it yourself:
 
 ## After a game update
 
-An update can undo the graphics. Run `Graphics ON.bat` again. If it says your version is different, it changes nothing and you need a newer release from here.
+An update can undo the graphics. Run `Graphics ON.bat` again. If it says your version is different, it changes nothing and you need a newer version from here.
 
 ## Credits
 
