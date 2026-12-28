@@ -1,0 +1,21 @@
+Cherry Graphics for Dirt Town (the main game, not Playtest)
+
+HOW TO PUT IT IN
+1. Close the game.
+2. In Steam: right click Dirt Town > Manage > Browse local files.
+3. Drag the whole "Cherry Graphics" folder in there, next to dirttown.exe.
+4. Open it and double click "Graphics ON.bat".
+5. Start the game.
+
+TURN IT OFF
+Double click "Graphics OFF.bat". It puts your own files back.
+
+Background too blurry? Double click "Depth of Field OFF.bat".
+
+Don't like the motion blur? Double click "Motion Blur OFF.bat". You do not need ReShade.
+
+AFTER A GAME UPDATE
+The update can undo the graphics. If "Graphics ON.bat" says your version is different, you need a new one from Cherry.
+
+WANT TO CHECK IT FIRST?
+Open "IS IT SAFE.txt". It shows how to read the .bat files, scan everything, or put it in without running any .bat.

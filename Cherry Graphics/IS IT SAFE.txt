@@ -1,0 +1,28 @@
+CHERRY GRAPHICS - CHECK IT YOURSELF
+
+WHAT IS IN HERE
+.bat files   Plain text. They only copy shader files.
+.dxil files  Shaders: the game's graphics code. They run on your graphics card, inside the game.
+.txt files   Notes.
+There is no .exe or .dll, and nothing is hidden or zipped up inside a .bat.
+
+READ THE .BAT FILES
+Right click one and pick Edit (on Windows 11: Show more options > Edit). Do not double click, that runs it.
+Lines starting with REM are notes that say what each part does.
+
+SCAN IT
+Windows Defender: right click the folder > Show more options > Scan with Microsoft Defender.
+VirusTotal: go to virustotal.com and drop in the zip, or any single file.
+Some scanners are wary of any .bat file. If one complains, open that file and read it.
+
+PUT IT IN WITHOUT RUNNING ANY .BAT
+1. Close the game and open your Dirt Town folder.
+2. Make a copy of the whole "shaders" folder and keep it somewhere safe.
+3. Copy everything in "Cherry Graphics\on" into "shaders" and say yes to replace.
+To undo it, put your copy of the shaders folder back.
+This way skips the version check. If the game looks wrong or will not start, put your copy back.
+
+CHECK THE FILES ARE THE REAL ONES
+"checksums.txt" lists the SHA-256 of every file. To check one, open a command window in this folder and type:
+certutil -hashfile "Graphics ON.bat" SHA256
+The answer should match the list. Only trust a list you got from Cherry.
