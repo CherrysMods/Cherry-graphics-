@@ -19,6 +19,8 @@ Run "Uninstall.bat" in the "Cherry Graphics" folder inside your Dirt Town folder
 SLOW PC
 Start on Low. If it runs well, go up to Medium.
 Light quality should make the biggest difference. Turn that down first.
+Grass distance is how far out grass is drawn. Lower it for more FPS.
+View distance clears the haze off far things. It does not make the game draw further than its own limit.
 Light quality Off also turns off depth of field, motion blur, water and loose dirt, because they need it.
 Off is the normal game.
 

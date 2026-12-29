@@ -2,9 +2,19 @@
 
 ## Cherry Graphics 2 (new)
 
-The same look as the first version, now with a menu you open over the game. Sliders for lighting, clouds, depth of field, motion blur, sharpness, brightness and colour, plus lower settings for slower PCs. You don't need ReShade. Works on the main game and the staging 5 beta.
+The same look as the first version, now with a menu you open over the game. Sliders for lighting, clouds, depth of field, motion blur, sharpness, brightness, colour, paint shine, view distance and grass distance, plus lower settings for slower PCs. You don't need ReShade. Works on the main game and the staging 5 beta.
 
 ### [Download Cherry Graphics 2.zip](https://github.com/CherrysMods/Cherry-graphics-/raw/main/Cherry%20Graphics%202.zip)
+
+**What's new (29 December 2026)**
+
+- **See-through windows.** Cab glass is now clear with a light tint. Turn it off with **Clear glass**.
+- **Better paint on machines.** No more blotchy or washed out paint. **Paint shine** sets how glossy it is.
+- **View distance.** Clears the haze off far things, or adds more with Foggy. It doesn't make the game draw further than its own limit.
+- **Grass distance.** Draws grass closer in, to help slower PCs.
+- **Fixed:** gravel looked like dirt when it rained.
+
+Already have Cherry Graphics 2? Close the game, download the zip again and run the installer again. Your settings are kept. Using live update? Get the new one below too.
 
 **Put it in**
 

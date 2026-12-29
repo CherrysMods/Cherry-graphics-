@@ -55,7 +55,7 @@ static void Scan(const wchar_t*sub,const char*as){
   do{ unsigned char head[36]; FILE*i=_wfopen((p+d.cFileName).c_str(),L"rb"); if(!i) continue; bool k=fread(head,1,32,i)==32&&!memcmp(head,"DXBC",4); fclose(i); if(!k) continue;
     char n[260]; WideCharToMultiByte(CP_UTF8,0,d.cFileName,-1,n,sizeof n,nullptr,nullptr); Print q; memcpy(q.b,head+4,16);
     gName[q]=(as&&strcmp(n,"bloom_down_fs.dxil"))?as:n; }while(FindNextFileW(h,&d)); FindClose(h); }
-static void ScanAll(){ static std::once_flag f; std::call_once(f,[]{ Scan(L"backup",nullptr); Scan(L"on",nullptr); Scan(L"staging5",nullptr); Scan(L"light","outline_fs.dxil"); Scan(L"clouds","sky_fs.dxil"); Scan(L"blur","composite_fs.dxil"); Scan(L"picture","fxaa_fs.dxil"); Log("knows %d shader files",(int)gName.size()); }); }
+static void ScanAll(){ static std::once_flag f; std::call_once(f,[]{ Scan(L"backup",nullptr); Scan(L"on",nullptr); Scan(L"staging5",nullptr); Scan(L"light","outline_fs.dxil"); Scan(L"clouds","sky_fs.dxil"); Scan(L"blur","composite_fs.dxil"); Scan(L"picture","fxaa_fs.dxil"); WIN32_FIND_DATAW d; HANDLE h=FindFirstFileW((gDir+L"\\paint\\*").c_str(),&d); if(h!=INVALID_HANDLE_VALUE){ do if((d.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)&&d.cFileName[0]!=L'.') Scan((std::wstring(L"paint\\")+d.cFileName).c_str(),nullptr); while(FindNextFileW(h,&d)); FindClose(h); } Log("knows %d shader files",(int)gName.size()); }); }
 
 // ---- drawing steps we remember ----
 struct Rec {
@@ -109,6 +109,7 @@ static HRESULT WINAPI hCreatePso(ID3D12Device*dev,const D3D12_GRAPHICS_PIPELINE_
     for(size_t i=0;i<r->in.size();i++) r->in[i].SemanticName=r->inName[i].c_str();
     r->d.InputLayout.pInputElementDescs=r->in.empty()?nullptr:r->in.data(); r->d.CachedPSO={}; r->d.StreamOutput={};
     { std::lock_guard<std::mutex> g(gLock); gRec.push_back(r); } gDirty=true;
+    { auto&b=d->BlendState.RenderTarget[0]; if(b.BlendEnable) Log("blended step: %s %s, factors %d %d",vn.c_str(),pn.c_str(),(int)b.SrcBlend,(int)b.DestBlend); }
   }catch(...){}
   return hr; }
 
@@ -184,11 +185,11 @@ static bool Start(HMODULE me){
   if(FILE*o=_wfopen(guard.c_str(),L"wb")) fclose(o);
   if(MH_Initialize()!=MH_OK) return false;
   HMODULE d=GetModuleHandleW(L"d3d12.dll"); if(!d) d=LoadLibraryW(L"d3d12.dll"); void*c=d?(void*)GetProcAddress(d,"D3D12CreateDevice"):nullptr; if(!c){ Log("no Direct3D 12"); return false; }
-  bool core=GetModuleHandleW(L"D3D12Core.dll")!=nullptr; MH_STATUS s=MH_CreateHook(c,(void*)hCreateDevice,(void**)&oCreateDevice); if(s==MH_OK) s=MH_EnableHook(c); Log("start 1.0, device hook: %s, graphics %s",MH_StatusToString(s),core?"already started":"not started yet");
+  bool core=GetModuleHandleW(L"D3D12Core.dll")!=nullptr; MH_STATUS s=MH_CreateHook(c,(void*)hCreateDevice,(void**)&oCreateDevice); if(s==MH_OK) s=MH_EnableHook(c); Log("start 1.1, device hook: %s, graphics %s",MH_StatusToString(s),core?"already started":"not started yet");
   gMutex=CreateMutexW(nullptr,FALSE,L"CherryGraphicsLive");                                  // tells the menu that live update is here
   std::thread(Worker).detach(); std::thread(Late).detach(); return true; }
 
-extern "C" __declspec(dllexport) const char CherryMark[]="CherryGraphicsLive 1.0 - optional live update for Cherry Graphics";
+extern "C" __declspec(dllexport) const char CherryMark[]="CherryGraphicsLive 1.1 - optional live update for Cherry Graphics";
 BOOL WINAPI DllMain(HINSTANCE h,DWORD why,LPVOID){ if(why==DLL_PROCESS_ATTACH){ DisableThreadLibraryCalls(h); Start(h); } else if(why==DLL_PROCESS_DETACH&&!gDir.empty()) DeleteFileW((gDir+L"\\live starting.txt").c_str()); return TRUE; }
 
 // The three calls the game's library expects from a file with this name. They do nothing.
