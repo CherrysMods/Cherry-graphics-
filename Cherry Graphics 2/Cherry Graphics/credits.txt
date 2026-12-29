@@ -1,0 +1,7 @@
+Cherry Graphics - ground photos
+
+All CC0 (public domain):
+Dirt: Sandy_gravel_01, from the google/filament repository
+Grass: ambientCG Ground037
+Asphalt: Poly Haven Asphalt 02, Rob Tuytel
+Gravel: made for this mod

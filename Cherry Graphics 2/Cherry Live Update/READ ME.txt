@@ -1,0 +1,24 @@
+CHERRY LIVE UPDATE (optional extra, test version)
+
+Lets you change Cherry Graphics while Dirt Town is running, with no restart.
+
+PUT IT IN
+1. Install Cherry Graphics first.
+2. Close the game.
+3. Copy WinPixEventRuntime.dll into your Dirt Town folder, next to dirttown.exe.
+4. Start the game and move a slider.
+
+TAKE IT OUT
+Close the game and delete WinPixEventRuntime.dll. Everything else keeps working, you just restart the game to see changes.
+
+GOOD TO KNOW
+It is a .dll, so it runs inside the game and you cannot read it like text. The full source is in "source", with the script that builds it.
+Some virus scanners may complain, because it changes how the game draws.
+It has the name of an optional file the game already looks for. It replaces nothing.
+It only reads and writes in the "Cherry Graphics" folder, and does not go online.
+If the game crashes in the first 25 seconds, it turns itself off. To try again, delete "live off.txt" in the Cherry Graphics folder.
+
+WinPixEventRuntime.dll SHA-256:
+a7a412b28ffb57f4660b5be074be8e6cb53a3b4f708f1d5b10d369abbb841818
+
+Uses MinHook by Tsuda Kageyu (license in "source").
