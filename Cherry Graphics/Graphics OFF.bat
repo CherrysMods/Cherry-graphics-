@@ -1,38 +1,23 @@
 @echo off
-REM ====================================================================
-REM  CHERRY GRAPHICS - TURN THE GRAPHICS OFF
-REM
-REM  Copies your original shader files from "backup" back into the game.
-REM
-REM  It does NOT download anything, change Windows settings, ask for admin,
-REM  or touch anything outside your Dirt Town folder.
-REM  This is plain text: right click it and pick Edit to read it.
-REM ====================================================================
+REM  Puts the game's own shaders back, without the overlay.
+REM  All it does is copy files from "backup" into the game's "shaders" folder.
 setlocal
-
-REM  HERE is this folder. S is the game's own shaders folder.
 set "HERE=%~dp0"
-set "S=%~dp0..\shaders"
-
-REM  Stop if this folder is not inside the Dirt Town folder.
-if not exist "%S%\terrain_fs.dxil" goto nogame
-if not exist "%~dp0..\dirttown.exe" goto nogame
-if not exist "%HERE%backup\terrain_fs.dxil" goto none
-
-REM  Put your original files back.
-copy /Y "%HERE%backup\*.dxil" "%S%\" >nul || goto fail
-echo Cherry Graphics is OFF. Restart the game.
+set "SAVED="
+set "SIZE="
+if exist "%HERE%backup\game size.txt" set /p SAVED=<"%HERE%backup\game size.txt"
+for %%F in ("%HERE%..\dirttown.exe") do set "SIZE=%%~zF"
+if not defined SAVED goto nobackup
+if not "%SAVED%"=="%SIZE%" goto changed
+copy /Y "%HERE%backup\*.dxil" "%HERE%..\shaders\" >nul
+del "%HERE%my settings.txt" 2>nul
+echo Done. The game's own graphics are back. Restart the game.
 goto end
-
-:none
-echo Nothing to undo. Graphics were never turned on.
+:nobackup
+echo Nothing to put back. The overlay has not been used yet.
 goto end
-:nogame
-echo Put the whole "Cherry Graphics" folder inside your "Dirt Town" folder, next to dirttown.exe, then try again.
-goto end
-:fail
-echo Could not copy the files. Close the game and try again.
-goto end
+:changed
+echo The game has updated since the backup was made, so nothing was changed.
+echo In Steam: right click Dirt Town, Properties, Installed Files, Verify integrity of game files.
 :end
 pause
-exit /b

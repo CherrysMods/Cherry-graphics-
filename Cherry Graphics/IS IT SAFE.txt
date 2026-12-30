@@ -1,28 +1,12 @@
-CHERRY GRAPHICS - CHECK IT YOURSELF
+CHECK IT YOURSELF
 
-WHAT IS IN HERE
-.bat files   Plain text. They only copy shader files.
-.dxil files  Shaders: the game's graphics code. They run on your graphics card, inside the game.
-.txt files   Notes.
-There is no .exe or .dll, and nothing is hidden or zipped up inside a .bat.
+There is no .exe or .dll in here.
+Overlay.ps1 and the .bat files are plain text. Right click one and pick Edit to read it. Do not double click, that runs it.
+The .dxil files are shaders: graphics code that runs on your graphics card, inside the game.
 
-READ THE .BAT FILES
-Right click one and pick Edit (on Windows 11: Show more options > Edit). Do not double click, that runs it.
-Lines starting with REM are notes that say what each part does.
+The overlay copies shader files inside your Dirt Town folder, keeps the originals in "backup" and your choices in "my settings.txt". It listens for one key combo (Ctrl + F10) and reads nothing else you type. It looks at whether the game is running so it can open and close with it. It does not go online. Only the Restart button asks the game to close.
+"INSTALL CHERRY GRAPHICS.bat" runs "Setup.ps1": it finds your Dirt Town folder, copies this folder in, makes a desktop icon and starts the game. The icon and the installer use "ExecutionPolicy Bypass" so Windows will run these scripts. It does not change your Windows settings. Some scanners are wary of that. Open the file and read it if yours complains.
+"Play Dirt Town.bat" also asks Steam to start the game.
 
-SCAN IT
-Windows Defender: right click the folder > Show more options > Scan with Microsoft Defender.
-VirusTotal: go to virustotal.com and drop in the zip, or any single file.
-Some scanners are wary of any .bat file. If one complains, open that file and read it.
-
-PUT IT IN WITHOUT RUNNING ANY .BAT
-1. Close the game and open your Dirt Town folder.
-2. Make a copy of the whole "shaders" folder and keep it somewhere safe.
-3. Copy everything in "Cherry Graphics\on" into "shaders" and say yes to replace.
-To undo it, put your copy of the shaders folder back.
-This way skips the version check. If the game looks wrong or will not start, put your copy back.
-
-CHECK THE FILES ARE THE REAL ONES
-"checksums.txt" lists the SHA-256 of every file. To check one, open a command window in this folder and type:
-certutil -hashfile "Graphics ON.bat" SHA256
-The answer should match the list. Only trust a list you got from Cherry.
+To scan it: right click the folder and scan with Microsoft Defender, or drop the zip on virustotal.com.
+"checksums.txt" lists the SHA-256 of every file. Only trust a list you got from Cherry.
