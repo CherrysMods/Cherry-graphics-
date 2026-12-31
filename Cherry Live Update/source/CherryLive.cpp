@@ -25,6 +25,7 @@
 #include <cstring>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -58,18 +59,29 @@ static void Scan(const wchar_t*sub,const char*as){
 static void ScanAll(){ static std::once_flag f; std::call_once(f,[]{ Scan(L"backup",nullptr); Scan(L"on",nullptr); Scan(L"staging5",nullptr); Scan(L"light","outline_fs.dxil"); Scan(L"clouds","sky_fs.dxil"); Scan(L"blur","composite_fs.dxil"); Scan(L"picture","fxaa_fs.dxil"); WIN32_FIND_DATAW d; HANDLE h=FindFirstFileW((gDir+L"\\paint\\*").c_str(),&d); if(h!=INVALID_HANDLE_VALUE){ do if((d.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)&&d.cFileName[0]!=L'.') Scan((std::wstring(L"paint\\")+d.cFileName).c_str(),nullptr); while(FindNextFileW(h,&d)); FindClose(h); } Log("knows %d shader files",(int)gName.size()); }); }
 
 // ---- drawing steps we remember ----
+// The game builds all its steps again now and then (for each mod's picture, for one), so the same shader is kept only once.
+typedef std::shared_ptr<const Bytes> Blob;
+static std::map<Print,std::weak_ptr<const Bytes>> gBlob;
+static Blob Keep(const Print&k,const void*p,size_t n){ std::lock_guard<std::mutex> g(gLock); auto&w=gBlob[k]; Blob b=w.lock(); if(!b||b->size()!=n){ b=std::make_shared<const Bytes>((const unsigned char*)p,(const unsigned char*)p+n); w=b; } return b; }
 struct Rec {
   D3D12_GRAPHICS_PIPELINE_STATE_DESC d; ID3D12Device*dev; ID3D12PipelineState*pso;
-  Bytes vs,ps; std::vector<D3D12_INPUT_ELEMENT_DESC> in; std::vector<std::string> inName;
+  Blob vs,ps; ULONGLONG gone=0; std::vector<D3D12_INPUT_ELEMENT_DESC> in; std::vector<std::string> inName;
   Print vp,pp; std::string vn,pn; std::map<std::pair<Print,Print>,ID3D12PipelineState*> made; };
 static std::vector<Rec*> gRec;
 
 // Small table the game's drawing thread can read without waiting: old step -> new step.
-static const int SLOTS=4096;
+// Only the worker writes to it. TOMB marks a place whose step the game has thrown away.
+static const int SLOTS=16384;
+static ID3D12PipelineState*const TOMB=(ID3D12PipelineState*)1;
 static std::atomic<ID3D12PipelineState*> gKey[SLOTS], gVal[SLOTS];
 static int Slot(ID3D12PipelineState*p){ uintptr_t x=(uintptr_t)p>>4; return (int)((x^(x>>12)^(x>>24))&(SLOTS-1)); }
-static void SetSwap(ID3D12PipelineState*p,ID3D12PipelineState*to){ int i=Slot(p); for(int n=0;n<SLOTS;n++,i=(i+1)&(SLOTS-1)){ ID3D12PipelineState*k=gKey[i].load(); if(k==p){ gVal[i].store(to); return; } if(!k){ gVal[i].store(to); gKey[i].store(p,std::memory_order_release); return; } } }
-static inline ID3D12PipelineState* Swap(ID3D12PipelineState*p){ if(!p) return p; int i=Slot(p); for(int n=0;n<64;n++,i=(i+1)&(SLOTS-1)){ ID3D12PipelineState*k=gKey[i].load(std::memory_order_acquire); if(!k) return p; if(k==p){ ID3D12PipelineState*v=gVal[i].load(); return v?v:p; } } return p; }
+static bool SetSwap(ID3D12PipelineState*p,ID3D12PipelineState*to){ int i=Slot(p),free=-1; for(int n=0;n<SLOTS;n++,i=(i+1)&(SLOTS-1)){ ID3D12PipelineState*k=gKey[i].load(); if(k==p){ gVal[i].store(to); return true; } if(k==TOMB){ if(free<0) free=i; continue; } if(!k){ if(free<0) free=i; break; } }
+  if(!to) return true;                                                                      // nothing to swap needs no place
+  if(free<0) return false;
+  gVal[free].store(to); gKey[free].store(p,std::memory_order_release); return true; }
+static void DropSwap(ID3D12PipelineState*p){ int i=Slot(p); for(int n=0;n<SLOTS;n++,i=(i+1)&(SLOTS-1)){ ID3D12PipelineState*k=gKey[i].load(); if(!k) return; if(k==p){ gVal[i].store(nullptr);
+      if(!gKey[(i+1)&(SLOTS-1)].load()){ gKey[i].store(nullptr); for(int b=(i-1)&(SLOTS-1);gKey[b].load()==TOMB;b=(b-1)&(SLOTS-1)) gKey[b].store(nullptr); } else gKey[i].store(TOMB); return; } } }
+static inline ID3D12PipelineState* Swap(ID3D12PipelineState*p){ if(!p) return p; int i=Slot(p); for(int n=0;n<SLOTS;n++,i=(i+1)&(SLOTS-1)){ ID3D12PipelineState*k=gKey[i].load(std::memory_order_acquire); if(!k) return p; if(k==p){ ID3D12PipelineState*v=gVal[i].load(); return v?v:p; } } return p; }
 
 // ---- hooks ----
 typedef HRESULT(WINAPI*CreatePso_t)(ID3D12Device*,const D3D12_GRAPHICS_PIPELINE_STATE_DESC*,REFIID,void**);
@@ -103,13 +115,12 @@ static HRESULT WINAPI hCreatePso(ID3D12Device*dev,const D3D12_GRAPHICS_PIPELINE_
     if((vn.empty()&&pn.empty())||d->StreamOutput.NumEntries||d->GS.pShaderBytecode||d->HS.pShaderBytecode||d->DS.pShaderBytecode||!d->pRootSignature) return hr;
     ID3D12PipelineState*pso=nullptr; if(FAILED(((IUnknown*)*out)->QueryInterface(IID_ID3D12PipelineState,(void**)&pso))) return hr;   // kept, so its address is never reused
     Rec*r=new Rec(); r->d=*d; r->dev=dev; r->pso=pso; r->vp=v; r->pp=p; r->vn=vn; r->pn=pn; dev->AddRef(); d->pRootSignature->AddRef();
-    r->vs.assign((const unsigned char*)d->VS.pShaderBytecode,(const unsigned char*)d->VS.pShaderBytecode+d->VS.BytecodeLength);
-    if(d->PS.pShaderBytecode) r->ps.assign((const unsigned char*)d->PS.pShaderBytecode,(const unsigned char*)d->PS.pShaderBytecode+d->PS.BytecodeLength);
+    r->vs=Keep(v,d->VS.pShaderBytecode,d->VS.BytecodeLength); r->ps=d->PS.pShaderBytecode?Keep(p,d->PS.pShaderBytecode,d->PS.BytecodeLength):std::make_shared<const Bytes>();
     for(UINT i=0;i<d->InputLayout.NumElements;i++){ r->in.push_back(d->InputLayout.pInputElementDescs[i]); r->inName.push_back(d->InputLayout.pInputElementDescs[i].SemanticName); }
     for(size_t i=0;i<r->in.size();i++) r->in[i].SemanticName=r->inName[i].c_str();
     r->d.InputLayout.pInputElementDescs=r->in.empty()?nullptr:r->in.data(); r->d.CachedPSO={}; r->d.StreamOutput={};
     { std::lock_guard<std::mutex> g(gLock); gRec.push_back(r); } gDirty=true;
-    { auto&b=d->BlendState.RenderTarget[0]; if(b.BlendEnable) Log("blended step: %s %s, factors %d %d",vn.c_str(),pn.c_str(),(int)b.SrcBlend,(int)b.DestBlend); }
+    { auto&b=d->BlendState.RenderTarget[0]; static std::atomic<int> said{0}; if(b.BlendEnable&&said++<3) Log("blended step: %s %s, factors %d %d",vn.c_str(),pn.c_str(),(int)b.SrcBlend,(int)b.DestBlend); }
   }catch(...){}
   return hr; }
 
@@ -146,7 +157,7 @@ static bool Apply(const Plan&pl,uint64_t stamp,int&built,int&bad){
   std::map<std::string,Bytes> data; std::map<std::string,Print> pr;
   for(auto&k:pl.file){ Bytes b; Print q; if(ReadAll(gDir+L"\\"+k.second,b)&&GetPrint(b.data(),b.size(),q)){ data[k.first]=std::move(b); pr[k.first]=q; } else { Log("cannot read a file for %s",k.first.c_str()); bad++; } }
   std::vector<Job> all; std::vector<size_t> todo;
-  for(Rec*r:recs){ Job j{r,r->vp,r->pp,&r->vs,&r->ps,nullptr}; if(!r->vn.empty()&&pr.count(r->vn)){ j.v=pr[r->vn]; j.vb=&data[r->vn]; } if(!r->pn.empty()&&pr.count(r->pn)){ j.p=pr[r->pn]; j.pb=&data[r->pn]; }
+  for(Rec*r:recs){ Job j{r,r->vp,r->pp,r->vs.get(),r->ps.get(),nullptr}; if(!r->vn.empty()&&pr.count(r->vn)){ j.v=pr[r->vn]; j.vb=&data[r->vn]; } if(!r->pn.empty()&&pr.count(r->pn)){ j.p=pr[r->pn]; j.pb=&data[r->pn]; }
     if(j.v==r->vp&&j.p==r->pp) j.got=r->pso; else { auto i=r->made.find({j.v,j.p}); if(i!=r->made.end()) j.got=i->second; else todo.push_back(all.size()); } all.push_back(j); }
   std::atomic<size_t> next{0}; std::atomic<bool> stop{false}; std::vector<std::thread> t; unsigned n=std::thread::hardware_concurrency(); n=n>8?6:(n>3?n/2:1);
   for(unsigned k=0;k<n&&k<todo.size();k++) t.emplace_back([&]{ SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_BELOW_NORMAL);
@@ -158,14 +169,23 @@ static bool Apply(const Plan&pl,uint64_t stamp,int&built,int&bad){
   if(stop) return false;
   // all built: swap everything together. Old steps are kept, because the graphics card may still be using them.
   for(size_t i:todo){ if(all[i].got) built++; else bad++; }
-  for(Job&j:all) if(j.got) SetSwap(j.r->pso,j.got==j.r->pso?nullptr:j.got);
+  for(Job&j:all) if(j.got&&!SetSwap(j.r->pso,j.got==j.r->pso?nullptr:j.got)) bad++;
   return true; }
+
+// Lets go of steps the game itself has thrown away: when ours is the only hold left on one, and has been for 5 seconds.
+static int Tidy(){
+  std::vector<Rec*> dead; ULONGLONG now=GetTickCount64();
+  { std::lock_guard<std::mutex> g(gLock); size_t w=0; for(size_t i=0;i<gRec.size();i++){ Rec*r=gRec[i]; r->pso->AddRef(); ULONG left=r->pso->Release(); if(left>1) r->gone=0; else if(!r->gone) r->gone=now; else if(now-r->gone>5000){ dead.push_back(r); continue; } gRec[w++]=r; } gRec.resize(w); }
+  for(Rec*r:dead){ DropSwap(r->pso); for(auto&m:r->made) if(m.second) m.second->Release(); r->pso->Release(); r->d.pRootSignature->Release(); r->dev->Release(); delete r; }
+  if(!dead.empty()){ std::lock_guard<std::mutex> g(gLock); for(auto i=gBlob.begin();i!=gBlob.end();) if(i->second.expired()) i=gBlob.erase(i); else ++i; }
+  return (int)dead.size(); }
 
 static void Worker(){
   std::wstring guard=gDir+L"\\live starting.txt"; ULONGLONG t0=GetTickCount64(); bool guarded=true, active=false; uint64_t last=Stamp(); Plan pl;
   for(;;){ Sleep(100);
     if(guarded&&GetTickCount64()-t0>25000){ DeleteFileW(guard.c_str()); guarded=false; size_t n; { std::lock_guard<std::mutex> g(gLock); n=gRec.size(); } Log("running, watching %d drawing steps",(int)n); }
     if(!gReady) continue;
+    { static ULONGLONG at=0,said=0; static int freed=0; ULONGLONG t=GetTickCount64(); if(t-at>2000){ at=t; freed+=Tidy(); if(freed&&t-said>60000){ said=t; size_t n; { std::lock_guard<std::mutex> g(gLock); n=gRec.size(); } Log("let go of %d old drawing steps, %d in use",freed,(int)n); freed=0; } } }
     uint64_t s=Stamp(); bool fresh=s&&s!=last; if(!fresh&&!(active&&gDirty)) continue;
     if(fresh){ Plan q; if(!ReadPlan(q)) continue; pl=q; last=s; active=true; }
     gDirty=false; ULONGLONG a=GetTickCount64(); int built=0,bad=0; try{ if(!Apply(pl,last,built,bad)) continue; }catch(...){ bad++; Log("could not apply"); }
@@ -185,11 +205,11 @@ static bool Start(HMODULE me){
   if(FILE*o=_wfopen(guard.c_str(),L"wb")) fclose(o);
   if(MH_Initialize()!=MH_OK) return false;
   HMODULE d=GetModuleHandleW(L"d3d12.dll"); if(!d) d=LoadLibraryW(L"d3d12.dll"); void*c=d?(void*)GetProcAddress(d,"D3D12CreateDevice"):nullptr; if(!c){ Log("no Direct3D 12"); return false; }
-  bool core=GetModuleHandleW(L"D3D12Core.dll")!=nullptr; MH_STATUS s=MH_CreateHook(c,(void*)hCreateDevice,(void**)&oCreateDevice); if(s==MH_OK) s=MH_EnableHook(c); Log("start 1.1, device hook: %s, graphics %s",MH_StatusToString(s),core?"already started":"not started yet");
+  bool core=GetModuleHandleW(L"D3D12Core.dll")!=nullptr; MH_STATUS s=MH_CreateHook(c,(void*)hCreateDevice,(void**)&oCreateDevice); if(s==MH_OK) s=MH_EnableHook(c); Log("start 1.2, device hook: %s, graphics %s",MH_StatusToString(s),core?"already started":"not started yet");
   gMutex=CreateMutexW(nullptr,FALSE,L"CherryGraphicsLive");                                  // tells the menu that live update is here
   std::thread(Worker).detach(); std::thread(Late).detach(); return true; }
 
-extern "C" __declspec(dllexport) const char CherryMark[]="CherryGraphicsLive 1.1 - optional live update for Cherry Graphics";
+extern "C" __declspec(dllexport) const char CherryMark[]="CherryGraphicsLive 1.2 - optional live update for Cherry Graphics";
 BOOL WINAPI DllMain(HINSTANCE h,DWORD why,LPVOID){ if(why==DLL_PROCESS_ATTACH){ DisableThreadLibraryCalls(h); Start(h); } else if(why==DLL_PROCESS_DETACH&&!gDir.empty()) DeleteFileW((gDir+L"\\live starting.txt").c_str()); return TRUE; }
 
 // The three calls the game's library expects from a file with this name. They do nothing.

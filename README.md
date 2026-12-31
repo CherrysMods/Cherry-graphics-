@@ -9,6 +9,7 @@ A graphics mod for Dirt Town, with a menu you open over the game. New ground tex
 - **Runs faster.** The ground, grass and clouds take less work to draw, with the same look.
 - **Easier to install.** One zip and one double click. No Steam Launch Options.
 - **Live changes built in.** Move a slider and see it while you play. No separate download.
+- **Fixed:** after a while the menu stopped changing anything until you restarted. It also used more and more memory. If you got the zip earlier today, get it again.
 
 **Added 30 December 2026**
 

@@ -19,6 +19,6 @@ It only reads and writes in the "Cherry Graphics" folder, and does not go online
 If the game crashes in the first 25 seconds, it turns itself off. To try again, delete "live off.txt" in the Cherry Graphics folder.
 
 WinPixEventRuntime.dll SHA-256:
-2942f03bcdcc014cb8792de116ba9e00c30d0746cb721b1ea3611ac88d194fdf
+acac9303046149f948d730b57f7e657b4f86b8f8486d16ed881287a1651d1e05
 
 Uses MinHook by Tsuda Kageyu (license in "source").
