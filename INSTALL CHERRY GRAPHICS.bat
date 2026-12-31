@@ -5,6 +5,11 @@ if not exist "%~dp0Cherry Graphics\Setup.ps1" goto unzip
 start "" /min powershell -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0Cherry Graphics\Setup.ps1"
 exit /b
 :unzip
-echo Unzip the whole Cherry Graphics zip first: right click it and pick Extract All.
-echo Then double click this file in the folder it makes.
+echo.
+echo   Nearly! The zip is still zipped.
+echo.
+echo   1. Close this window.
+echo   2. Right click the Cherry Graphics zip and pick Extract All.
+echo   3. Double click INSTALL CHERRY GRAPHICS in the folder that opens.
+echo.
 pause

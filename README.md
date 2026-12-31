@@ -4,7 +4,13 @@ A graphics mod for Dirt Town, with a menu you open over the game. New ground tex
 
 ## [Download Cherry Graphics.zip](https://github.com/CherrysMods/Cherry-graphics-/raw/main/Cherry%20Graphics.zip)
 
-**What's new (30 December 2026)**
+**What's new (31 December 2026)**
+
+- **Runs faster.** The ground, grass and clouds take less work to draw, with the same look.
+- **Easier to install.** One zip and one double click. No Steam Launch Options.
+- **Live changes built in.** Move a slider and see it while you play. No separate download.
+
+**Added 30 December 2026**
 
 - **Grass density.** Turn down how much grass there is to help slower PCs. 0% is no grass.
 
@@ -16,13 +22,13 @@ A graphics mod for Dirt Town, with a menu you open over the game. New ground tex
 - **Grass distance.** Draws grass closer in, to help slower PCs.
 - **Fixed:** gravel looked like dirt when it rained.
 
-Already have Cherry Graphics? Close the game, download the zip and run the installer. Your menu settings are kept. Using live update? Get the new one below too.
+Already have Cherry Graphics? Close the game, download the zip and run the installer. Your menu settings are kept. You no longer need the separate Live Update download.
 
 **Put it in**
 
 1. Close the game.
 2. Right click the zip and pick **Extract All**.
-3. Double click `INSTALL CHERRY GRAPHICS.bat`. It finds your game, puts an icon on your desktop and starts the game.
+3. Double click `INSTALL CHERRY GRAPHICS.bat`. It finds your game, puts an icon on your desktop and starts the game when you click OK.
 
 If Windows says it protected your PC, click **More info**, then **Run anyway**.
 
@@ -31,7 +37,7 @@ If Windows says it protected your PC, click **More info**, then **Run anyway**.
 - Play with the **Dirt Town - Cherry Graphics** icon on your desktop. The menu opens with the game.
 - **Ctrl + F10** shows and hides the menu.
 - It starts on **High**. Pick **Ultra** for the full look, or **Medium** or **Low** if the game runs slow. Turn **Light quality** down first.
-- Changes save by themselves. Click **Restart game to see it** after a change.
+- Changes save by themselves and show while you play. If one asks for a restart, click **Restart game to see it**.
 - Can't see the menu? Set the game to borderless or windowed.
 
 **Take it out**
@@ -40,17 +46,17 @@ Run `Uninstall.bat` in the `Cherry Graphics` folder inside your Dirt Town folder
 
 Pick **Off** in the menu before a game update, or before you change to or from staging.
 
-### Live update (optional extra, test version)
+### Live changes (the `.dll`)
 
-Changes show while you play, with no restart.
+The installer also copies one file, `WinPixEventRuntime.dll`, next to `dirttown.exe`. That is what shows your changes while you play.
 
-**[Download Cherry Live Update.zip](https://github.com/CherrysMods/Cherry-graphics-/raw/main/Cherry%20Live%20Update.zip)** - install Cherry Graphics first, then copy `WinPixEventRuntime.dll` into your Dirt Town folder, next to `dirttown.exe`. To take it out, delete that file.
+It's a `.dll` that runs inside the game, so you can't read it like text and some virus scanners may complain. The [full source code](Cherry%20Live%20Update/source) is here.
 
-This one is a `.dll` that runs inside the game, so you can't read it like text and some virus scanners may complain. The [full source code](Cherry%20Live%20Update/source) is here. If you don't want a `.dll`, skip it. Everything else works without it.
+Don't want it? Delete `WinPixEventRuntime.dll` from your Dirt Town folder. Everything else works without it, you just restart the game to see a change.
 
 ### Is it safe?
 
-- Apart from the optional live update, there is no `.exe` or `.dll`. Every `.bat` and `.ps1` is plain text with notes, so you can [read them here](Cherry%20Graphics) before you download anything.
+- There is one `.dll`, for live changes (see above), and no `.exe`. Every `.bat` and `.ps1` is plain text with notes, so you can [read them here](Cherry%20Graphics) before you download anything.
 - It copies shader files inside your Dirt Town folder, keeps your originals in `backup`, and makes one desktop icon. No downloads and no admin.
 - You can scan the zips at [virustotal.com](https://www.virustotal.com).
 - `checksums.txt` lists the SHA-256 of every file.
@@ -70,7 +76,7 @@ Scanners don't only look for known viruses. They also flag things that *look* li
 | It can close another program | It closes an older copy of its own menu, and asks the game to close if you click Restart. |
 | Windows says "unknown publisher" or "protected your PC" | The files aren't signed. Signing costs money, and small free mods usually don't have it. |
 
-**Cherry Live Update (the optional `.dll`)**
+**The live changes `.dll`**
 
 This one is more likely to be flagged:
 
@@ -85,9 +91,9 @@ This one is more likely to be flagged:
 
 - Don't turn your scanner off. Check first.
 - Make sure you got it from this page. If the zip came from somewhere else, delete it.
-- Read the scripts, and the [live update source code](Cherry%20Live%20Update/source). You can build the `.dll` yourself with the `build.sh` in there.
-- Compare the file with `checksums.txt`, or for the `.dll`, with the SHA-256 in its `READ ME.txt`.
-- Still not sure? Don't use it. Skipping the live update avoids the `.dll` completely.
+- Read the scripts, and the [live changes source code](Cherry%20Live%20Update/source). You can build the `.dll` yourself with the `build.sh` in there.
+- Compare the file with `checksums.txt`, or for the `.dll`, with the `live\WinPixEventRuntime.dll` line in there.
+- Still not sure? Don't use it.
 
 ---
 

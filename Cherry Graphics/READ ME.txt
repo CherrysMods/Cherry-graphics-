@@ -7,10 +7,13 @@ INSTALL
 2. Double click "INSTALL CHERRY GRAPHICS.bat". That is it.
 It finds your game, puts an icon on your desktop and starts the game with the menu open.
 If Windows says it protected your PC, click More info, then Run anyway.
+Got an older version? Do the same. It updates it and keeps your settings.
 
 PLAY
 Use the "Dirt Town - Cherry Graphics" icon on your desktop.
-Ctrl + F10 shows and hides the menu. Changes save by themselves. Click "Restart game to see it" after a change.
+Ctrl + F10 shows and hides the menu. Changes save by themselves and show straight away.
+If one asks for a restart, click "Restart game to see it".
+No Steam Launch Options needed.
 Can't see the menu? Set the game to borderless or windowed.
 
 REMOVE
