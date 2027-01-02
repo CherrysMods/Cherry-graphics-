@@ -1,6 +1,8 @@
 # Cherry Graphics for Dirt Town
 
-> **This is the only official Cherry Graphics download.** Copies on other pages are not made or checked by me. Please ask me before you change or share it.
+> **The only official Cherry Graphics download is here:** https://github.com/CherrysMods/Cherry-graphics-
+>
+> Copies on other pages are not made or checked by me.
 
 A graphics mod for Dirt Town, with a menu you open over the game. New ground textures, sky, water and lighting. Sliders for lighting, clouds, depth of field, motion blur, sharpness, brightness, colour, paint shine, view distance, grass distance and grass density, plus lower settings for slower PCs. You don't need ReShade. Works on the main game and the staging 5 beta.
 
